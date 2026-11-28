@@ -1,5 +1,8 @@
 import type { MealPeriod } from '../data/menuData';
 
+export type PaymentMethodKey = 'upi' | 'card_debit' | 'card_credit' | 'netbanking';
+export type UpiAppKey = 'gpay' | 'phonepe' | 'paytm';
+
 export interface OrderItemLine {
   id: string;
   name: string;
@@ -21,17 +24,32 @@ export interface ConfirmedPreOrder {
   specialInstructions: string;
   items: OrderItemLine[];
   totalAmount: number;
-  paymentStatus: 'Due at Counter' | 'Paid at Counter';
+  paymentStatus: 'Paid';
+  paymentMethod: string;
+  paymentTransactionId: string;
+  razorpayOrderId: string;
+  paidAt: string;
   createdAt: string;
-  /** 0: Order Confirmed, 1: Preparing Fresh, 2: Ready for Pickup, 3: Collected */
+  /**
+   * 0: Payment Successful
+   * 1: Order Confirmed
+   * 2: Preparing Fresh
+   * 3: Ready for Pickup
+   * 4: Collected
+   */
   statusIndex: number;
 }
 
 export const ORDER_STATUS_STAGES = [
   {
+    key: 'payment_successful',
+    title: 'Payment Successful',
+    description: 'Online payment verified securely via Razorpay.',
+  },
+  {
     key: 'confirmed',
     title: 'Order Confirmed',
-    description: 'Your 15-minute pickup slot is reserved at our counter.',
+    description: 'Your paid order is received and your 15-minute pickup slot is locked.',
   },
   {
     key: 'preparing',
@@ -69,9 +87,13 @@ export const SEED_SAMPLE_ORDERS: ConfirmedPreOrder[] = [
       { id: 'filter-coffee', name: 'Filter Coffee', price: 85, quantity: 2 },
     ],
     totalAmount: 635,
-    paymentStatus: 'Due at Counter',
+    paymentStatus: 'Paid',
+    paymentMethod: 'UPI (Google Pay)',
+    paymentTransactionId: 'pay_Q7xK9mN2pL4vR1',
+    razorpayOrderId: 'order_Q7xK5aB8cD1eF2',
+    paidAt: '08:12 AM',
     createdAt: '08:12 AM',
-    statusIndex: 0,
+    statusIndex: 1,
   },
   {
     orderNumber: 'KK-1904',
@@ -90,8 +112,12 @@ export const SEED_SAMPLE_ORDERS: ConfirmedPreOrder[] = [
       { id: 'veg-biryani', name: 'Veg Biryani', price: 250, quantity: 1 },
     ],
     totalAmount: 830,
-    paymentStatus: 'Due at Counter',
+    paymentStatus: 'Paid',
+    paymentMethod: 'Debit Card',
+    paymentTransactionId: 'pay_Q7wJ4zX8nM3qT6',
+    razorpayOrderId: 'order_Q7wJ1yV9kP2sW8',
+    paidAt: '12:55 PM',
     createdAt: '12:55 PM',
-    statusIndex: 2,
+    statusIndex: 3,
   },
 ];

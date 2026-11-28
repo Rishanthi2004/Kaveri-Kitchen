@@ -3,14 +3,17 @@ import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   Check,
+  CheckCircle2,
   ChefHat,
   ClipboardCheck,
   Clock,
+  CreditCard,
   Loader2,
   MapPin,
   PackageCheck,
   RotateCcw,
   Search,
+  ShieldCheck,
   ShoppingBag,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -30,7 +33,13 @@ interface OrderStatusPageProps {
   onNavigate: (route: AppRoute, hash?: string) => void;
 }
 
-const STAGE_ICONS = [ClipboardCheck, ChefHat, ShoppingBag, PackageCheck];
+const STAGE_ICONS = [
+  ShieldCheck,
+  ClipboardCheck,
+  ChefHat,
+  ShoppingBag,
+  PackageCheck,
+];
 
 export function OrderStatusPage({
   initialOrder,
@@ -108,7 +117,7 @@ export function OrderStatusPage({
       const matched = data.orders?.[0];
       if (!matched) {
         setSearchError(
-          `No pre-order found matching "${trimmed}". Check your Order ID or try sample order KK-2048.`
+          `No paid pre-order found matching "${trimmed}". Check your Order ID or try sample order KK-2048.`
         );
       } else {
         setActiveOrder(matched);
@@ -148,18 +157,29 @@ export function OrderStatusPage({
     }
   };
 
-  const currentStage = activeOrder ? activeOrder.statusIndex : 0;
+  const currentStage = activeOrder
+    ? Math.min(ORDER_STATUS_STAGES.length - 1, Math.max(0, activeOrder.statusIndex))
+    : 0;
   const progressPercent = (currentStage / (ORDER_STATUS_STAGES.length - 1)) * 100;
 
   return (
     <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-      <div className="pointer-events-none hidden lg:block absolute top-8 -left-16 w-24 opacity-85 drop-shadow-[0_10px_14px_rgba(28,25,23,0.14)]" aria-hidden="true">
+      <div
+        className="pointer-events-none hidden lg:block absolute top-8 -left-16 w-24 opacity-85 drop-shadow-[0_10px_14px_rgba(28,25,23,0.14)]"
+        aria-hidden="true"
+      >
         <CurryLeafSprig />
       </div>
-      <div className="pointer-events-none hidden lg:block absolute top-24 -right-12 w-20 opacity-85 drop-shadow-[0_10px_14px_rgba(28,25,23,0.14)]" aria-hidden="true">
+      <div
+        className="pointer-events-none hidden lg:block absolute top-24 -right-12 w-20 opacity-85 drop-shadow-[0_10px_14px_rgba(28,25,23,0.14)]"
+        aria-hidden="true"
+      >
         <DriedRedChilli className="rotate-12" />
       </div>
-      <div className="pointer-events-none hidden lg:block absolute bottom-12 -left-10 w-14 opacity-80" aria-hidden="true">
+      <div
+        className="pointer-events-none hidden lg:block absolute bottom-12 -left-10 w-14 opacity-80"
+        aria-hidden="true"
+      >
         <CardamomPod />
       </div>
 
@@ -171,13 +191,13 @@ export function OrderStatusPage({
         className="mb-8"
       >
         <p className="text-xs font-medium tracking-wide text-[#1E4D33] mb-2">
-          Express Counter Pickup · Live Preparation Status
+          Express Counter Pickup · Verified Online Pre-Order
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#1C1917] text-balance">
-          Your Order Status
+          Order Confirmation &amp; Status
         </h1>
         <p className="mt-2.5 text-[15px] text-[#57534E] max-w-2xl">
-          Track your pre-order in real time or look up another order using your Order ID or phone number.
+          Track your paid pre-order from payment confirmation through fresh kitchen preparation and pickup.
         </p>
       </motion.div>
 
@@ -216,7 +236,7 @@ export function OrderStatusPage({
 
         {recentOrders.length > 0 && (
           <div className="mt-4 pt-3 border-t border-[#1C1917]/8 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-[#57534E]">Saved Orders:</span>
+            <span className="text-[#57534E]">Confirmed Orders:</span>
             {recentOrders.slice(0, 4).map((o) => {
               const isSelected = activeOrder?.orderNumber === o.orderNumber;
               return (
@@ -252,8 +272,8 @@ export function OrderStatusPage({
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="space-y-6"
         >
-          {/* Confirmation & Fresh Prep Message (Stages 0 & 1) */}
-          {(currentStage === 0 || currentStage === 1) && (
+          {/* Confirmed Paid Banner (Stages 0, 1, 2) */}
+          {currentStage < 3 && (
             <motion.div
               initial={prefersReduced ? false : { opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -262,14 +282,16 @@ export function OrderStatusPage({
             >
               <div className="flex items-start gap-3.5">
                 <div className="w-10 h-10 rounded-full bg-[#1E4D33] text-white flex items-center justify-center shrink-0 mt-0.5">
-                  <ChefHat className="w-5 h-5" aria-hidden="true" />
+                  <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-lg sm:text-xl font-semibold text-[#1C1917] leading-snug">
-                    Your order is confirmed! We are preparing your food fresh.
+                    Payment successful! Your order is confirmed and we are preparing your food fresh.
                   </p>
                   <p className="text-xs sm:text-sm text-[#57534E] mt-1 tabular-nums">
-                    Estimated ready time: <strong className="text-[#1E4D33]">{activeOrder.estimatedReadyTime}</strong> · Pickup slot {activeOrder.pickupSlot}
+                    Estimated ready time:{' '}
+                    <strong className="text-[#1E4D33]">{activeOrder.estimatedReadyTime}</strong> · Pickup slot{' '}
+                    {activeOrder.pickupSlot}
                   </p>
                 </div>
               </div>
@@ -279,8 +301,8 @@ export function OrderStatusPage({
             </motion.div>
           )}
 
-          {/* Ready for Pickup Banner (Stage 2) */}
-          {currentStage === 2 && (
+          {/* Ready for Pickup Banner (Stage 3) */}
+          {currentStage === 3 && (
             <motion.div
               initial={prefersReduced ? false : { opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -293,16 +315,41 @@ export function OrderStatusPage({
                 </div>
                 <div>
                   <p className="text-lg sm:text-xl font-semibold leading-snug">
-                    Your food is freshly prepared! Come and collect your order.
+                    Your food is freshly prepared! Please visit the restaurant and collect your order.
                   </p>
                   <p className="text-xs sm:text-sm text-white/90 mt-1">
-                    Present Order ID <span className="font-mono font-semibold">{activeOrder.orderNumber}</span> at the Express Pickup Counter · 42 Cathedral Garden Road.
+                    Present Order ID{' '}
+                    <span className="font-mono font-semibold">{activeOrder.orderNumber}</span> at the Express Pickup Counter · 42 Cathedral Garden Road.
                   </p>
                 </div>
               </div>
               <span className="font-mono text-sm font-semibold px-3.5 py-1.5 rounded-lg bg-white text-[#1E4D33] self-start sm:self-center shrink-0 tabular-nums">
                 {activeOrder.orderNumber}
               </span>
+            </motion.div>
+          )}
+
+          {/* Collected Banner (Stage 4) */}
+          {currentStage === 4 && (
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.35 }}
+              className="rounded-xl bg-[#F2ECE1] border border-[#1E4D33]/25 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-full bg-[#1E4D33] text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <PackageCheck className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-lg sm:text-xl font-semibold text-[#1C1917] leading-snug">
+                    Order collected! Enjoy every bite of your fresh South Indian meal.
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#57534E] mt-1 tabular-nums">
+                    Order ID <span className="font-mono font-semibold">{activeOrder.orderNumber}</span> · Paid online via {activeOrder.paymentMethod}
+                  </p>
+                </div>
+              </div>
             </motion.div>
           )}
 
@@ -338,7 +385,7 @@ export function OrderStatusPage({
                     ? 'Collected'
                     : 'Advance Kitchen Stage'}
                 </button>
-                {currentStage > 0 && (
+                {currentStage > 1 && (
                   <button
                     type="button"
                     disabled={updatingStatus}
@@ -352,25 +399,46 @@ export function OrderStatusPage({
               </div>
             </div>
 
-            {/* Pickup Date, Pickup Time, Estimated Ready Time & Total Price */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-6 border-b border-[#1C1917]/10">
+            {/* Key Receipt & Schedule Summary */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 py-6 border-b border-[#1C1917]/10">
               <div>
-                <div className="text-xs text-[#57534E] mb-1">Pickup Date</div>
-                <div className="text-sm font-semibold text-[#1C1917] tabular-nums">
-                  {activeOrder.pickupDateLabel}
+                <div className="text-xs text-[#57534E] mb-1">Payment Status &amp; Method</div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-[#1E4D33] text-white">
+                    <Check className="w-3 h-3" aria-hidden="true" />
+                    <span>{activeOrder.paymentStatus}</span>
+                  </span>
+                  <span className="text-sm font-semibold text-[#1C1917]">
+                    {activeOrder.paymentMethod}
+                  </span>
                 </div>
-                <div className="text-xs text-[#1E4D33] mt-0.5">
-                  {MEAL_WINDOWS[activeOrder.mealPeriod].label}
+                <div className="text-xs text-[#57534E] mt-1 font-mono tabular-nums truncate">
+                  Txn: {activeOrder.paymentTransactionId}
                 </div>
               </div>
 
               <div>
-                <div className="text-xs text-[#57534E] mb-1">Pickup Time</div>
+                <div className="text-xs text-[#57534E] mb-1">Total Amount Paid</div>
+                <div className="text-lg font-semibold text-[#1C1917] tabular-nums flex items-center gap-1.5">
+                  <CreditCard className="w-4 h-4 text-[#D95D1E]" aria-hidden="true" />
+                  <span>₹{activeOrder.totalAmount}</span>
+                </div>
+                <div className="text-xs text-[#1E4D33] mt-0.5 tabular-nums">
+                  Verified online at {activeOrder.paidAt}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs text-[#57534E] mb-1">Pickup Date &amp; Time</div>
                 <div className="text-sm font-semibold text-[#1C1917] tabular-nums flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-[#D95D1E]" aria-hidden="true" />
-                  <span>{activeOrder.pickupSlot}</span>
+                  <span>
+                    {activeOrder.pickupDateLabel} · {activeOrder.pickupSlot}
+                  </span>
                 </div>
-                <div className="text-xs text-[#57534E] mt-0.5">Counter Pickup</div>
+                <div className="text-xs text-[#1E4D33] mt-0.5">
+                  {MEAL_WINDOWS[activeOrder.mealPeriod].label} · Counter Pickup
+                </div>
               </div>
 
               <div>
@@ -382,19 +450,9 @@ export function OrderStatusPage({
                   ~{activeOrder.estimatedPrepMinutes} mins fresh prep
                 </div>
               </div>
-
-              <div>
-                <div className="text-xs text-[#57534E] mb-1">Total Price</div>
-                <div className="text-base font-semibold text-[#1C1917] tabular-nums">
-                  ₹{activeOrder.totalAmount}
-                </div>
-                <div className="text-xs font-medium text-[#1E4D33] mt-0.5">
-                  {currentStage === 3 ? 'Paid at Counter' : activeOrder.paymentStatus}
-                </div>
-              </div>
             </div>
 
-            {/* Animated 4-Stage Progress Tracker */}
+            {/* Animated 5-Stage Progress Tracker */}
             <div className="py-8 border-b border-[#1C1917]/10">
               <div className="hidden md:block relative mb-6">
                 <div className="h-1.5 bg-[#E7DFD1] rounded-full overflow-hidden">
@@ -407,7 +465,7 @@ export function OrderStatusPage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-5">
                 {ORDER_STATUS_STAGES.map((stage, idx) => {
                   const Icon = STAGE_ICONS[idx];
                   const isCompleted = idx < currentStage;
@@ -423,10 +481,10 @@ export function OrderStatusPage({
                         y: isCurrent && !prefersReduced ? -2 : 0,
                       }}
                       transition={{ duration: 0.25 }}
-                      className="flex md:flex-col items-start gap-3.5"
+                      className="flex md:flex-col items-start gap-3"
                     >
                       <div
-                        className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
+                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
                           isCompleted
                             ? 'bg-[#1E4D33] text-white'
                             : isCurrent
@@ -435,17 +493,17 @@ export function OrderStatusPage({
                         }`}
                       >
                         {isCompleted ? (
-                          <Check className="w-5 h-5" aria-hidden="true" />
+                          <Check className="w-4 h-4" aria-hidden="true" />
                         ) : (
-                          <Icon className="w-5 h-5" aria-hidden="true" />
+                          <Icon className="w-4 h-4" aria-hidden="true" />
                         )}
                       </div>
 
                       <div>
-                        <div className="text-xs font-medium text-[#57534E] tabular-nums">
+                        <div className="text-[11px] font-medium text-[#57534E] tabular-nums">
                           0{idx + 1}. {isCurrent ? 'In Progress' : isCompleted ? 'Completed' : 'Upcoming'}
                         </div>
-                        <h3 className="text-base font-semibold text-[#1C1917] mt-0.5">
+                        <h3 className="text-sm font-semibold text-[#1C1917] mt-0.5">
                           {stage.title}
                         </h3>
                         <p className="text-xs text-[#57534E] leading-relaxed mt-1">
@@ -461,7 +519,7 @@ export function OrderStatusPage({
             {/* Ordered Food Items & Quantities */}
             <div className="pt-6">
               <h3 className="text-xs font-semibold tracking-wide text-[#1E4D33] mb-4">
-                Ordered Food Items & Quantities
+                Ordered Food Items &amp; Quantities
               </h3>
               <ul className="divide-y divide-[#1C1917]/8">
                 {activeOrder.items.map((item) => (

@@ -132,7 +132,7 @@ export default function App() {
                       Ready to Reserve Your 15-Minute Pickup Slot?
                     </h2>
                     <p className="mt-2 text-sm sm:text-base text-[#57534E] leading-relaxed">
-                      Choose Breakfast, Lunch, or Dinner, select a 15-minute pickup window, and let our chefs cook your South Indian dishes fresh right before you arrive.
+                      Choose Breakfast, Lunch, or Dinner, select a 15-minute pickup window, and pay securely online so our chefs cook your South Indian dishes fresh right before you arrive.
                     </p>
                     <p className="mt-3 flex items-center gap-2 text-xs text-[#57534E] tabular-nums">
                       <Clock className="w-3.5 h-3.5 text-[#D95D1E]" aria-hidden="true" />
