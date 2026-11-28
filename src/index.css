@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-marble: #FAF8F4;
+  --color-cream: #F2ECE1;
+  --color-cream-deep: #E6DDD0;
+  --color-saffron: #D95D1E;
+  --color-saffron-hover: #BF4D14;
+  --color-leaf: #1E4D33;
+  --color-leaf-soft: #2A6344;
+  --color-ink: #1C1917;
+  --color-ink-muted: #57534E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF8F4;
+    color: #1C1917;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Subtle Carrara white marble surface with delicate natural mineral veins */
+.marble-surface {
+  background-color: #FAF8F4;
+  background-image:
+    radial-gradient(ellipse 85% 60% at 15% 10%, rgba(255, 255, 255, 0.92) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 85% 35%, rgba(235, 229, 218, 0.45) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 70% at 30% 80%, rgba(232, 225, 213, 0.4) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 800 800' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%239C9488' stroke-opacity='0.09'%3E%3Cpath d='M-50 140 C 120 110, 210 210, 390 175 C 570 140, 680 60, 860 120' stroke-width='1.2'/%3E%3Cpath d='M-40 165 C 140 145, 240 235, 410 190 C 590 145, 700 85, 860 145' stroke-width='0.5'/%3E%3Cpath d='M90 -30 C 160 150, 120 310, 260 440 C 400 570, 560 590, 740 780' stroke-width='1.1'/%3E%3Cpath d='M115 -30 C 185 160, 145 315, 290 445 C 435 575, 575 595, 765 780' stroke-width='0.45'/%3E%3Cpath d='M-30 560 C 160 510, 310 610, 500 520 C 660 445, 740 490, 850 430' stroke-width='0.9'/%3E%3Cpath d='M480 -20 C 520 140, 610 210, 560 360 C 510 510, 640 640, 620 820' stroke-width='0.7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 100%, 960px 960px;
+}
+
+/* Soft sculpted ceramic plate rim shadow */
+.plate-shadow {
+  box-shadow:
+    0 32px 64px -18px rgba(28, 25, 23, 0.22),
+    0 14px 28px -10px rgba(28, 25, 23, 0.14),
+    0 0 0 1px rgba(28, 25, 23, 0.06);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Kaveri Kitchen",
+  "description": "Authentic South Indian restaurant pre-order and fresh counter pickup experience.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
